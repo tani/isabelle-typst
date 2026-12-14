@@ -162,6 +162,25 @@ confidentiality mechanism.
 
 ## How it works and current limits
 
+Each theory contributes its own exports. Isabelle/Scala assembles them into
+one Typst project for both output formats.
+
+```mermaid
+flowchart TD
+    theory["Paper.thy"] --> ml["Isabelle/ML<br/>Check proofs and export"]
+    ml --> source["typst/body.typ"]
+    ml -->|When data is present| records["typst/records.jsonl"]
+    source --> driver["Isabelle/Scala<br/>Assemble session files"]
+    records --> driver
+    driver --> project["body.typ + isabelle.json"]
+    project --> typst["Typst<br/>Typeset the paper"]
+    templates["root.typ + isabelle.typ"] --> typst
+    typst --> pdf["document.pdf"]
+    typst -->|Scala embeds CSS| html["index.html with SVG"]
+    pdf --> pages["GitHub Actions<br/>Publish to GitHub Pages"]
+    html --> pages
+```
+
 1. [Isabelle/ML](theories/typst.ML) resolves antiquotations in the proof
    context of each command. [Typst_IR](theories/typst_ir.ML) writes two
    session exports per theory. `typst/body.typ` holds authored markup and
