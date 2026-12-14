@@ -29,9 +29,11 @@ you add.
 The document engine uses **Isabelle/HOL and Typst**. The example includes
 its theory, bibliography, templates and syntax definition.
 
-From the repository root, run `nix develop` to get the tools. Skip this step
-if Isabelle2025-2 or Isabelle2026 with HOL and Typst 0.14.2 are already on
-PATH. The setup script runs with Isabelle’s bundled Scala compiler.
+Run `nix develop` from the repository root for [headless Isabelle/HOL](DEVELOPMENT.md#headless-isabelle-with-nix)
+and Typst. The first build can take several minutes while Nix builds the
+HOL heap. For interactive editing, use a desktop Isabelle installation.
+Skip Nix if you already have Isabelle2025-2 or Isabelle2026 with HOL and
+Typst 0.14.2 on PATH. The setup script uses Isabelle's bundled Scala compiler.
 
 ```sh
 stage=$(isabelle scala scripts/Stage.scala)

@@ -14,18 +14,20 @@ jobs:
       - name: Build headless Isabelle and check runtime dependencies
         run: |
           out=$(nix build --no-update-lock-file --no-link --print-out-paths -L .#isabelle-headless)
-          nix path-info -Sh "$out"
+          nix path-info -S "$out"
           nix-store -qR "$out" > "$RUNNER_TEMP/isabelle-closure"
-          wc -l "$RUNNER_TEMP/isabelle-closure"
+          echo "Runtime store paths: $(wc -l < "$RUNNER_TEMP/isabelle-closure")"
           if grep -E '/[a-z0-9]+-(electron(-unwrapped)?|gtk4|gtk\+3|gstreamer|python3)-' "$RUNNER_TEMP/isabelle-closure"; then
             echo "Unexpected desktop or interpreter dependency in headless Isabelle" >&2
             exit 1
           fi
-          test -z "$(find "$out" -name 'vscodium-*' -type d -print -quit)"
+          test -z "$(find "$out" -type d \( -name 'vscodium-*' -o -name 'vscode_extension-*' \) -print -quit)"
           "$out/bin/isabelle" getenv -b ISABELLE_JAVA_SYSTEM_OPTIONS | grep -F -- '-Djava.awt.headless=true'
+          echo "ISABELLE_PACKAGE=$out" >> "$GITHUB_ENV"
       - name: Check Isabelle proofs and render offline
         run: |
           tool_path=$(nix develop --no-update-lock-file -c printenv PATH)
+          test "$(PATH="$tool_path" command -v isabelle)" = "$ISABELLE_PACKAGE/bin/isabelle"
           # Isabelle/Scala and Isabelle/ML communicate over loopback.
           sudo unshare --net /bin/bash -ec '
             ip link set lo up

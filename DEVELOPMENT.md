@@ -3,6 +3,33 @@
 For authoring a paper, see the [README](README.md#start-a-paper).
 Run the commands below from the repository root.
 
+## Headless Isabelle with Nix
+
+The default development shell uses [isabelle-headless](nix/isabelle-headless.nix).
+To build the same package on its own and inspect its runtime dependencies,
+run the following from the repository root.
+
+```sh
+out=$(nix build --no-update-lock-file --no-link --print-out-paths .#isabelle-headless)
+"$out/bin/isabelle" version
+nix path-info -Sh "$out"
+nix-store -qR "$out" | sort
+```
+
+The package uses the pinned nixpkgs recipe and the upstream Isabelle archive.
+It omits VSCodium, the VS Code extension and the desktop entry. It keeps the
+jEdit classes used by Isabelle/Scala. On Linux, both Isabelle and its Scala
+build tools use headless OpenJDK 21. This JDK omits the native font manager,
+so the Linux package skips AWT font registration when opening the build
+store. Typst handles fonts for this project. Use a desktop installation for
+Isabelle tools that rely on Java font rendering. The JVM runs in headless
+mode on all supported platforms.
+
+The upstream archive still contains editor files during unpacking. Nix
+builds a separate HOL heap for this package and can reuse it across local
+runs. The size reported by `nix path-info -Sh` includes transitive runtime
+dependencies. Initial downloads and build-time tools can differ.
+
 ## Run the tests
 
 ```sh
@@ -140,7 +167,8 @@ example and do not audit new assets automatically.
 ## Continuous integration and publishing
 
 [GitHub Actions](.github/workflows/check.yml) provisions the locked Nix
-environment, then runs the suite with only loopback networking for
+environment. It checks the Linux runtime closure for Electron, GTK 3 and 4,
+GStreamer and Python 3, then runs the suite with only loopback networking for
 communication between Isabelle/Scala and Isabelle/ML. The
 [workflow runs](https://github.com/tani/isabelle-typst/actions) retain the
 complete `isabelle-typst` artifact, including the editable Typst project.
