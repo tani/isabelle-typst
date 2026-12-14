@@ -1,12 +1,14 @@
 """Regression tests on the actual session outputs, including link destinations."""
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
+from hashlib import sha256
 import json
 import re
 import subprocess
 import sys
 
-from typst_pdf import pdf_text
+from typst_pdf import lookup, objects, pdf_text, stream
 
 
 class Links(HTMLParser):
@@ -29,10 +31,47 @@ class Links(HTMLParser):
             self.refs.add(href[1:])
 
 
+def check_pdf_assets(pdf, notices):
+    objs, trailer = objects(pdf)
+    catalog = lookup(objs, trailer, b"Root")
+    # Follow the attachment's name tree entry. A stray stream is not sufficient.
+    entry = re.search(rb"/EmbeddedFiles\s*<<\s*/Names\s*\[\(THIRD_PARTY_NOTICES\.txt\) (\d+) 0 R", catalog)
+    assert entry, "Missing third-party notices in the PDF attachment list"
+    spec = objs[int(entry[1])]
+    assert b"/Type /Filespec" in spec
+    attachment = lookup(objs, spec, b"F")
+    assert b"/Type /EmbeddedFile" in attachment and stream(attachment) == notices
+
+    reviewed = {"LibertinusSerif-Regular", "LibertinusSerif-Italic", "LibertinusSerif-Bold",
+                "NewCMMath-Book", "DejaVuSansMono", "DejaVuSansMono-Bold"}
+    # Typst uses a direct ICCBased reference to the bundled sRGB-v4.icc.
+    srgb = "c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353"
+    faces = set()
+    for obj in objs.values():
+        header = obj.partition(b"\nstream\n")[0]
+        if b"/ICCBased" in header:
+            profile = stream(lookup(objs, header, b"ICCBased"))
+            assert sha256(profile).hexdigest() == srgb, "Review ICC profile license"
+        if re.search(rb"/Type /Font\b", header):
+            name = re.search(rb"/BaseFont /([^\s]+)", obj)[1].decode("ascii")
+            faces.add(re.sub(r"^[A-Z]{6}\+", "", name).removesuffix("-Identity-H"))
+    assert faces and faces <= reviewed, ("Review font licenses", faces - reviewed)
+
+
 example = Path(sys.argv[1])
 base = example / "output" / "document"
 data = json.loads((base / "isabelle.json").read_text())
 html = (base / "index.html").read_text()
+notice_file = Path(__file__).resolve().parents[1] / "THIRD_PARTY_NOTICES.txt"
+notices = notice_file.read_bytes()
+for term in (b"SIL OPEN FONT LICENSE", b"GUST Font License", b"LPPL Version 1.3c",
+             b"Bitstream Vera Fonts Copyright", b"Arev Fonts Copyright", b"CC0 1.0 Universal",
+             b"ISABELLE COPYRIGHT NOTICE", b"Apache License"):
+    assert term in notices, term
+assert (base / notice_file.name).read_bytes() == notices
+section = re.search(r"<details>\s*<summary>Third-party notices</summary>\s*<pre>(.*?)</pre>", html, re.S)
+assert section and unescape(section[1]).encode() == notices
+assert "@font-face" not in html.lower(), "Review web font licenses"
 links = Links()
 links.feed(html)
 assert not links.refs - links.ids, links.refs - links.ids
@@ -54,11 +93,14 @@ listing = html.split('<code data-lang="isabelle">', 1)[1].split("</code>", 1)[0]
 assert len(set(re.findall(r"color: (#[a-f0-9]+)", listing))) >= 3
 assert '>value</span>' in listing
 
-pdf = pdf_text(base.with_suffix(".pdf").read_bytes())
+full = base.with_suffix(".pdf").read_bytes()
+check_pdf_assets(full, notices)
+pdf = pdf_text(full)
 assert "simp_all" in pdf, pdf
 short = subprocess.check_output(
     ["typst", "compile", "--features", "html", "--input", "proofs=hide",
      "--format", "pdf", "root.typ", "-"], cwd=base)
+check_pdf_assets(short, notices)
 summary = pdf_text(short)
 assert "simp_all" not in summary, summary
 for text in (pdf, summary):
@@ -73,4 +115,5 @@ probe = subprocess.check_output(
     input=b'#set document(title: "MetadataOnly")\nFirst page\n#pagebreak()\nSecond page')
 assert pdf_text(probe) == "First page\nSecond page"
 
+print("Verified third-party notices in the editable project, HTML and both PDFs")
 print("Verified", example.name, len(facts), "theorems and", len(links.refs), "internal links")

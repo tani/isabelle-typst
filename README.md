@@ -11,11 +11,17 @@ retrieved from the proof context at the point where you cite it.
 [PDF](https://tani.github.io/isabelle-typst/document.pdf) ·
 [Isabelle source](examples/paper/Paper.thy) ·
 [執筆ガイド](SKILL.md) ·
-[Development](DEVELOPMENT.md)
+[Development](DEVELOPMENT.md) ·
+[Third-party notices](THIRD_PARTY_NOTICES.txt)
 
 The example proves that reversing a list twice gives the original list, then
 uses that fact to prove injectivity. The article demonstrates local facts,
 theorem links, highlighted Isar, an index and a bibliography.
+
+The example includes third-party notices in the HTML footer and as a PDF
+attachment. You can also [read the notices as plain text](https://tani.github.io/isabelle-typst/THIRD_PARTY_NOTICES.txt).
+When adapting the example, review the licenses of any fonts or other assets
+you add.
 
 ## Build the example
 
@@ -43,6 +49,7 @@ Open `$stage/examples/paper/output/` to find the following files.
 | --- | --- |
 | `document.pdf` | Typeset paper |
 | `document/index.html` | Self-contained web page |
+| `document/THIRD_PARTY_NOTICES.txt` | Copyright and license notices for the example |
 | `document/root.typ` | Editable layout and front matter |
 | `document/body.typ` | Document in session order, with theory and line comments |
 | `document/isabelle.json` | Structured Isabelle markup, printable values and source locations |

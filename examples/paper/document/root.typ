@@ -9,3 +9,13 @@
 #include "body.typ"
 #subject-index()
 #bibliography("references.bib", title: "References")
+
+#let notices = "THIRD_PARTY_NOTICES.txt"
+#context if target() == "html" {
+  html.elem("details", {
+    html.elem("summary", [Third-party notices])
+    html.elem("pre", text(read(notices)))
+  })
+} else {
+  pdf.attach(notices, description: "Third-party notices", mime-type: "text/plain")
+}

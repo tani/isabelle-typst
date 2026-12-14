@@ -3,3 +3,4 @@ session Typst_Paper = HOL +
   directories "../../theories"
   theories Typst Paper
   document_files "root.typ" "references.bib"
+  document_files (in "../..") "THIRD_PARTY_NOTICES.txt"

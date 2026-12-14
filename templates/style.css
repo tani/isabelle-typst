@@ -22,3 +22,6 @@ svg.typst-frame {max-width:100%; height:auto!important; vertical-align:-.08em}
 @media(max-width:540px) {body{margin:1.75rem auto; font-size: .94rem} h1{font-size:1.72rem}}
 nav {font: .82rem system-ui; margin-top:1rem}
 nav p {margin:0}
+details {margin-top:2rem; font:.82rem/1.5 system-ui}
+summary {color:var(--accent); cursor:pointer}
+details pre {white-space:pre-wrap; font-size:.76rem}

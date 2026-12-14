@@ -4,6 +4,9 @@ cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export USER_HOME="$tmp"
+# Limit the published example to the reviewed fonts bundled with Typst.
+unset TYPST_FONT_PATHS
+export TYPST_IGNORE_SYSTEM_FONTS=true
 stage=$(python3 scripts/stage.py)
 isabelle components -u "$stage"
 cat >> "$(isabelle getenv -b ISABELLE_HOME_USER)/etc/settings" <<'SETTINGS'

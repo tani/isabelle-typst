@@ -14,6 +14,7 @@ dest = root / "build" / version
 for directory in ("etc", "src", "templates", "theories", "examples"):
     shutil.copytree(root / directory, dest / directory, dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns("output"))
+shutil.copy2(root / "THIRD_PARTY_NOTICES.txt", dest)
 
 
 def replace(file, old, new):
