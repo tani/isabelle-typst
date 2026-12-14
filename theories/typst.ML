@@ -61,6 +61,11 @@ struct
       val ts = rev tokens
       fun text raw t = parts (Toplevel.presentation_context state) raw (Token.input_of t)
       fun code k = [node k [("ref", name)] (map token (trim Token.is_space ts))]
+      fun formal () =
+        if proof_command (Thy_Header.get_keywords thy) name then code "proof"
+        else if member (op =) ["lemma", "theorem", "corollary", "proposition", "definition",
+          "fun", "datatype", "inductive", "abbreviation"] name then code "statement"
+        else []
       val body =
         if not (exists Token.is_command ts) then []
         else (case (name, filter Token.is_proper ts) of
@@ -69,13 +74,8 @@ struct
         | ("typst", [_, t]) => text true t
         | (_, [_, t]) =>
             if member (op =) ["chapter", "section", "subsection", "subsubsection", "paragraph"] name
-            then [node name [] (text false t)]
-            else if proof_command (Thy_Header.get_keywords thy) name then code "proof"
-            else if member (op =) ["lemma", "theorem", "corollary", "proposition", "definition"] name
-            then code "statement" else []
-        | _ => if proof_command (Thy_Header.get_keywords thy) name then code "proof"
-               else if member (op =) ["lemma", "theorem", "corollary", "proposition", "definition",
-                 "fun", "datatype", "inductive", "abbreviation"] name then code "statement" else [])
+            then [node name [] (text false t)] else formal ()
+        | _ => formal ())
       val pos = Toplevel.pos_of command
     in
       if null body then ()

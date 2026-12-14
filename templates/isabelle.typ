@@ -68,7 +68,7 @@
 
 #let fact(x) = {
   let n = 1 + facts.position(key => key == x.ref)
-  let title = [*Theorem #n* #h(5pt) #text(x.ref)]
+  let title = [*Theorem #n*~#text(x.ref)]
   let content = context {
     if target() == "html" {
       markup("div","theorem", [#title #linebreak() #formula(x.tree)])
@@ -91,6 +91,7 @@
       if part.tag == "prose" {text(part.children.join(""))} else {formula(part.children)}
     })
   } else if k == "prose" {text(x.value.replace("\n", " "))}
+  else if k == "proof" and sys.inputs.at("proofs", default: "show") == "hide" {none}
   else if k in ("proof","statement") {code(x)}
   else if k == "theorem" {fact(x)}
   else if k == "ref" {
@@ -112,7 +113,12 @@
       for (n, hit) in hits.enumerate() {
         let id = label("ix-" + str(hit.first()))
         if n > 0 { [, ] }
-        link(id, if n == 0 {term} else {str(n + 1)})
+        context if target() == "html" {
+          link(id, if n == 0 {term} else {str(n + 1)})
+        } else {
+          if n == 0 { [#term~] }
+          link(id, str(counter(page).at(id).first()))
+        }
       }
     }
   }
@@ -128,7 +134,11 @@
   set text(font: "Libertinus Serif", size: 11.5pt, fill: rgb("#152933"), lang: "en")
   set par(justify:true, leading:.62em)
   set heading(numbering: "1.")
-  show math.equation: it => context if target() == "html" {html.frame(it)} else {it}
+  show math.equation: it => context {
+    if target() != "html" {it}
+    else if it.block {html.frame(it)}
+    else {html.elem("span", html.frame(it))}
+  }
   show heading: set text(fill: teal)
   show link: set text(fill: teal)
   if title != none {

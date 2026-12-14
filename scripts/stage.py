@@ -9,10 +9,15 @@ if version not in {"Isabelle2025-2", "Isabelle2026"}:
     raise SystemExit(f"Unsupported Isabelle version {version!r}")
 
 dest = root / "build" / version
+
+
+def ignore_outputs(path, names):
+    return ["output", "ccg"] if Path(path).name == "ccg" else ["output"]
+
+
 for directory in ("etc", "src", "templates", "theories", "examples"):
     shutil.copytree(root / directory, dest / directory, dirs_exist_ok=True,
-                    ignore=shutil.ignore_patterns("output", "ccg/ccg") if directory != "examples"
-                    else lambda path, files: ["output", "ccg"] if Path(path).name == "ccg" else ["output"])
+                    ignore=ignore_outputs)
 
 
 def replace(file, old, new):

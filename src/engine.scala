@@ -84,15 +84,15 @@ class Engine extends Document_Build.Engine("typst") {
     val directory = Directory(out, doc, root, meta ::: inputs)
     // Isabelle exports this directory before building a PDF in a private temporary tree.
     val html = out + Path.basic("index.html")
-    compile(context, directory, "--features html ", "index.html", verbose)
+    compile(context, directory, "index.html", verbose)
     val css = File.read(out + Path.basic("style.css"))
     File.write(html, File.read(html).replace("</head>", "<style>" + css + "</style></head>").nn)
     directory
   }
 
-  private def compile(context: Context, d: Directory, flags: String, file: String,
+  private def compile(context: Context, d: Directory, file: String,
     verbose: Boolean): List[String] = {
-    val cmd = "typst compile --root . " + flags + d.root_name_script("typ") + " " + Bash.string(file)
+    val cmd = "typst compile --root . --features html " + d.root_name_script("typ") + " " + Bash.string(file)
     val result = context.progress.bash(cmd, cwd = d.doc_dir, echo = verbose)
     val log = result.out_lines ::: result.err_lines
     if (!result.ok) throw new Document_Build.Build_Error(log, List("Typst: " + result.err))
@@ -102,7 +102,7 @@ class Engine extends Document_Build.Engine("typst") {
   override def build_document(
     context: Context, directory: Directory, verbose: Boolean
   ): Document_Output = {
-    val log = compile(context, directory, "--features html ", directory.root_name + ".pdf", verbose)
+    val log = compile(context, directory, directory.root_name + ".pdf", verbose)
     directory.make_document(log, Nil)
   }
 }

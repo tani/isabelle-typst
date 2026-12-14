@@ -16,5 +16,6 @@ a {text-underline-offset:.16em}
 .comment {color:#556}
 :target {background:#fff2bd}
 [role=doc-bibliography] ul {padding:0}
-svg.typst-frame {max-width:100%}
+svg.typst-frame {max-width:100%; height:auto!important; vertical-align:-.08em}
+.theorem p {margin:0}
 @media(max-width:540px) {body{margin:1.75rem auto; font-size: .94rem} h1{font-size:1.72rem}}

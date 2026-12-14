@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 import subprocess
 import sys
+import tempfile
 
 class Links(HTMLParser):
     def __init__(self):
@@ -35,7 +36,15 @@ assert '"notation"' in json.dumps(data) and '"block"' in json.dumps(data)
 if example.name == "paper":
     assert facts == ["twice", "cancel"]
     assert "palindrome" in [x["ref"] for x in data if x["kind"] == "thm"]
-    assert "induction" in html and "simp_all" in html and "metis" not in html
+    assert "induction" in html and "simp_all" in html
+    assert not any(x["ref"] == "qed" for x in data)
+    assert 'function <span><svg' in html
+    with tempfile.TemporaryDirectory() as tmp:
+        short = Path(tmp) / "short.pdf"
+        subprocess.run(["typst", "compile", "--features", "html", "--input", "proofs=hide",
+                        "root.typ", str(short)], cwd=base, check=True)
+        summary = subprocess.check_output(["pdftotext", str(short), "-"], text=True)
+        assert "simp_all" not in summary and "Theorem 2" in summary and "lemma" in summary
     assert 'class="command"' in html and 'class="inner"' in html
     assert 'role="doc-bibliography"' in html and "Nipkow" in pdf
     assert len([i for i in links.refs if i.startswith("ix-")]) == 3
