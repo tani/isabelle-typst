@@ -62,8 +62,9 @@ object TypstPDF {
   private def checkAssets(reader: PdfReader, files: Map[String, Array[Byte]]): Unit = {
     val names = reader.getCatalog.getAsDict(PdfName.NAMES).getAsDict(PdfName.EMBEDDEDFILES)
     val entries = PdfNameTree.readTree(names)
-    require(entries.size == files.size)
+    require(entries.size == files.size, "Unexpected number of PDF attachments")
     for ((name, expected) <- files) {
+      require(entries.containsKey(name), s"Missing PDF attachment: $name")
       val ref = entries.get(name).asInstanceOf[PdfObject]
       val spec = PdfReader.getPdfObject(ref).asInstanceOf[PdfDictionary]
       val file = spec.getAsDict(PdfName.EF).getAsStream(PdfName.F)
