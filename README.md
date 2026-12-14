@@ -10,7 +10,8 @@ retrieved from the proof context at the point where you cite it.
 [Read the example](https://tani.github.io/isabelle-typst/) ·
 [PDF](https://tani.github.io/isabelle-typst/document.pdf) ·
 [Isabelle source](examples/paper/Paper.thy) ·
-[執筆ガイド](SKILL.md)
+[執筆ガイド](SKILL.md) ·
+[Development](DEVELOPMENT.md)
 
 The example proves that reversing a list twice gives the original list, then
 uses that fact to prove injectivity. The article demonstrates local facts,
@@ -18,36 +19,30 @@ theorem links, highlighted Isar, an index and a bibliography.
 
 ## Build the example
 
-The theory, bibliography, syntax definition and templates are included.
-Run the full test suite from the repository root or an unpacked source archive.
+The document engine uses **Isabelle/HOL and Typst**. The example includes
+its theory, bibliography, templates and syntax definition.
+
+From the repository root, run `nix develop` to get the tools. Skip this step
+if Isabelle2025-2 or Isabelle2026 with HOL, Typst 0.14.2 and Python 3 are
+already on PATH. The setup script uses Python to adapt the component to
+your Isabelle version.
 
 ```sh
-scripts/test
+stage=$(python3 scripts/stage.py)
+isabelle components -u "$stage"
+isabelle build -D "$stage/examples/paper"
 ```
 
-This works offline with Bash, Isabelle2025-2 or Isabelle2026 (including HOL),
-Typst 0.14.2, Python 3 and Poppler's `pdftotext` on PATH. The script uses a
-temporary Isabelle user directory and requires no Git history, additional
-checkout, TeX installation or remote Typst packages.
+The second command registers the staged component in your Isabelle user
+configuration. Keep the staged directory in place while using it.
+After setup, `isabelle build` checks the theory and generates both formats.
 
-If you need the tools, the Nix flake supplies them. Initial provisioning
-requires a network connection unless the inputs and packages are cached.
-
-```sh
-nix develop -c scripts/test
-```
-
-GitHub Actions builds the paper with only loopback networking after tool
-setup. Successful builds on `main` publish the generated HTML and PDF to
-GitHub Pages. Pull requests run the checks without deploying.
-
-Look under `build/Isabelle*/examples/paper/output/` or download the
-`isabelle-typst` artifact from a successful [Actions run](https://github.com/tani/isabelle-typst/actions).
+Open `$stage/examples/paper/output/` to find the following files.
 
 | File under output | Contents |
 | --- | --- |
 | `document.pdf` | Typeset paper |
-| `document/index.html` | Self-contained HTML for the examples |
+| `document/index.html` | Self-contained web page |
 | `document/root.typ` | Editable layout and front matter |
 | `document/body.typ` | Document in session order, with theory and line comments |
 | `document/isabelle.json` | Structured Isabelle markup, printable values and source locations |
@@ -55,14 +50,10 @@ Look under `build/Isabelle*/examples/paper/output/` or download the
 
 ## Start a paper
 
-In a Nix development shell, stage the component for your Isabelle version.
-Registering it with `components -u` adds the staged path to your Isabelle
-user configuration. Keep that directory in place while using it.
+After the setup above, create a session next to the repository. Run these
+commands in the same shell so that `$stage` still points to the component.
 
 ```sh
-nix develop
-stage=$(python3 scripts/stage.py)
-isabelle components -u "$stage"
 mkdir -p ../note/document
 cp -R "$stage/theories" ../note/
 cp "$stage/templates/root.typ" ../note/document/
@@ -98,12 +89,14 @@ typst \<open>@{theorem twice}\<close>
 end
 ```
 
-Run `isabelle build -D ../note`. To experiment with the layout without
-rechecking the theory, recompile a copy of the exported Typst project.
+Run `isabelle build -D ../note` from the repository root. To try a layout without
+rechecking the theory, recompile the exported Typst project in a subshell.
 
 ```sh
-cd ../note/output/document
-typst compile --features html --input proofs=hide root.typ short.pdf
+(
+  cd ../note/output/document || exit 1
+  typst compile --features html --input proofs=hide root.typ short.pdf
+)
 ```
 
 The HTML feature flag is required for both targets because the template
@@ -181,27 +174,8 @@ flowchart TD
     html --> pages
 ```
 
-1. [Isabelle/ML](theories/typst.ML) resolves antiquotations in the proof
-   context of each command. [Typst_IR](theories/typst_ir.ML) writes two
-   session exports per theory. `typst/body.typ` holds authored markup and
-   numbered calls into the template. `typst/records.jsonl` holds one data
-   record per line and is omitted for theories with only raw markup.
-   ML consumes the Pretty printer's YXML locally, keeps the visible tree,
-   decodes symbols and quotes data before export.
-2. [Isabelle/Scala](src/engine.scala) assembles the files in session order,
-   copies the document assets, runs Typst for HTML and PDF, and embeds CSS.
-   It joins the JSON lines into the existing `isabelle.json` array without
-   parsing the records.
-3. [The template](templates/isabelle.typ) resolves theory-local indices
-   against the combined array. It numbers theorems in document order and
-   checks duplicate labels and missing links across theories, including
-   forward references. It then typesets math, code and links.
-
-The generated project keeps the same filenames and JSON fields. Rebuild
-sessions created with the earlier `typst/block/*` exports. If you maintain
-a replacement `isabelle.typ`, port the `in-theory` helper and the document-wide
-reference checks from the bundled template. A custom `root.typ` that uses
-the bundled template requires no change.
+For the export format, compatibility notes and CI workflow, see
+[Development](DEVELOPMENT.md#document-pipeline).
 
 Typst 0.14.2 HTML export is experimental. Equations are SVG, with limited
 text selection and screen reader support.
@@ -211,6 +185,3 @@ antiquotations and Isabelle symbol controls. Other commands may be omitted.
 LaTeX macros, arbitrary Isabelle document antiquotations and jEdit preview
 are outside this version's scope. Only the formal statements and proofs
 are checked by Isabelle. Native Typst formulas and prose are author supplied.
-The [staging script](scripts/stage.py) adapts the ML and Scala interfaces
-for the two supported Isabelle versions. Rerun it after editing the component
-and use `isabelle build -c -D ../note` when changing shared templates.

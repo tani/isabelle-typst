@@ -17,6 +17,6 @@ isabelle version
 typst --version
 paper="$stage/examples/paper"
 isabelle build -o threads=1 -D "$paper"
-python3 tests/check.py "$paper"
+python3 -S tests/check.py "$paper"
 python3 tests/theories.py "$stage"
 python3 tests/negative.py "$stage"

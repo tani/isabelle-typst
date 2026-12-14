@@ -1,0 +1,107 @@
+# Developing Isabelle/Typst
+
+For authoring a paper, see the [README](README.md#start-a-paper).
+Run the commands below from the repository root.
+
+## Run the tests
+
+```sh
+nix develop --no-update-lock-file -c scripts/test
+```
+
+The [flake](flake.nix) supplies Isabelle/HOL, Typst and Python. Provisioning
+may need network access on the first run. With Bash, Isabelle2025-2 or
+Isabelle2026 with HOL, Typst 0.14.2 and Python 3 already on PATH, run
+`scripts/test` directly. The suite works offline from a source archive.
+
+[The test script](scripts/test) registers the component in a temporary
+Isabelle user directory. It points the TeX, bibliography and index commands
+at `/bin/false` so any attempt to invoke them fails. Builds use a single
+Isabelle worker. The generated project remains under
+`build/Isabelle*/examples/paper/output/` for inspection.
+
+| Check | What it verifies |
+| --- | --- |
+| [Paper](tests/check.py) | Visible and hidden proofs, theorem labels, highlighted code, bibliography, internal HTML links and embedded assets |
+| [Multiple theories](tests/theories.py) | Session order, forward references, literal text, Unicode and agreement between ML exports and the assembled document |
+| [Expected failures](tests/negative.py) | Unknown facts, unresolved links, duplicate labels and invalid Typst commands |
+
+### PDF checks
+
+[The PDF reader](tests/typst_pdf.py) uses only the Python standard library.
+The suite runs `tests/check.py` with `python3 -S` and reads both PDF files
+as bytes. The reader follows the cross-reference table and page tree, decompresses
+page streams and maps glyphs in `Tj` and `TJ` operations through each font's
+`ToUnicode` map. Bookmarks and metadata do not count as page text.
+
+The checks require `simp_all` in the full paper and its absence in the
+`proofs=hide` build. Both versions must retain the theorem labels, lemma,
+example listing and bibliography. A separate two-page document checks page
+order and ensures the title in the PDF metadata stays out of the page text.
+
+To repeat the paper checks on existing output, run the following in the
+development shell.
+
+```sh
+python3 -S tests/check.py build/Isabelle*/examples/paper
+```
+
+Select one version explicitly if both staged directories exist. The reader
+targets this fixture's Typst 0.14.2 PDF layout, including a classic xref table,
+a flat page tree and Identity-H fonts with `bfchar` mappings. When updating
+Typst, check the emitted structure and inspect the rendered pages for layout
+changes. Text checks alone cannot detect clipping or bad line breaks.
+
+## Document pipeline
+
+See the [build diagram](README.md#how-it-works-and-current-limits).
+
+1. [Isabelle/ML](theories/typst.ML) resolves antiquotations in the proof
+   context of each command. [Typst_IR](theories/typst_ir.ML) writes two
+   session exports per theory. `typst/body.typ` holds authored markup and
+   numbered calls into the template. `typst/records.jsonl` holds one data
+   record per line and is omitted for theories with only raw markup.
+   ML consumes the Pretty printer's YXML locally, keeps the visible tree,
+   decodes symbols and quotes data before export.
+2. [Isabelle/Scala](src/engine.scala) assembles the files in session order,
+   copies the document assets, runs Typst for HTML and PDF, and embeds CSS.
+   It joins the JSON lines into the existing `isabelle.json` array without
+   parsing the records.
+3. [The template](templates/isabelle.typ) resolves theory-local indices
+   against the combined array. It numbers theorems in document order and
+   checks duplicate labels and missing links across theories, including
+   forward references. It then typesets math, code and links.
+
+The generated project keeps the same filenames and JSON fields. Rebuild
+sessions created with the earlier `typst/block/*` exports. If you maintain
+a replacement `isabelle.typ`, port the `in-theory` helper and the document-wide
+reference checks from the bundled template. A custom `root.typ` that uses
+the bundled template requires no change.
+
+## Editing the component
+
+[The staging script](scripts/stage.py) copies the component into
+`build/<Isabelle version>/` and adapts ML and Scala interfaces for
+Isabelle2025-2. Edit the tracked sources and rerun the script. Each
+compatibility replacement must match exactly once. When changing shared
+templates, force a clean build of the affected session.
+
+```sh
+stage=$(python3 scripts/stage.py)
+isabelle components -u "$stage"
+isabelle build -c -D "$stage/examples/paper"
+```
+
+This manual workflow registers the component in your own Isabelle
+configuration. Use `scripts/test` for an isolated test run.
+
+## Continuous integration and publishing
+
+[GitHub Actions](.github/workflows/check.yml) provisions the locked Nix
+environment, then runs the suite with only loopback networking for
+communication between Isabelle/Scala and Isabelle/ML. The
+[workflow runs](https://github.com/tani/isabelle-typst/actions) retain the
+complete `isabelle-typst` artifact, including the editable Typst project.
+Successful builds on `main` publish `document/index.html` and `document.pdf`
+at the root of [GitHub Pages](https://tani.github.io/isabelle-typst/).
+Pull requests run the checks without deploying.
