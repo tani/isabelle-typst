@@ -68,7 +68,7 @@ class Engine extends Document_Build.Engine("typst") {
     val info = context.session_context.sessions_structure(context.session)
     val templates = Path.explode("$ISABELLE_TYPST_HOME/templates")
     val files = info.document_files
-    for (file <- List("root.typ", "isabelle.typ", "style.css").map(Path.basic)
+    for (file <- List("root.typ", "isabelle.typ", "isabelle.sublime-syntax", "style.css").map(Path.basic)
          if !files.exists(_._2 == file))
       Isabelle_System.copy_file_base(templates, file, out)
     for ((base, file) <- files)

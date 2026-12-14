@@ -46,6 +46,12 @@ typst \<open>
 A @{idx palindrome} is a fixed point of reversal. Within this context,
 @{term zs} satisfies @{thm palindrome}. The identity
 @{term "rev (rev zs)"} = @{term zs} holds even without this hypothesis.
+
+For an example of a fixed point, try the following command in Isabelle.
+
+```isabelle
+value "rev [1, 2, 1 :: nat]"
+```
 \<close>
 
 end

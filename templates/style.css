@@ -8,6 +8,7 @@ h2 {margin:1.5em 0 .5em; font-size:1.35rem}
 h3 {font-size:1.14rem}
 a {text-underline-offset:.16em}
 .theorem {border-left:3px solid var(--accent); padding:.35em 1em; margin:1.25em 0; overflow:auto; background:#f4f8f7}
+pre:has(> code[data-lang]) {overflow-x:auto; background:#f4f8f7; padding:.65em 1em; font-size:.81rem}
 .isar {font-size:.81rem; white-space:pre-wrap; margin:.2rem 0}
 .proof {padding-left:1.25rem}
 .command {font-weight:bold;color:var(--accent)}
@@ -19,3 +20,5 @@ a {text-underline-offset:.16em}
 svg.typst-frame {max-width:100%; height:auto!important; vertical-align:-.08em}
 .theorem p {margin:0}
 @media(max-width:540px) {body{margin:1.75rem auto; font-size: .94rem} h1{font-size:1.72rem}}
+nav {font: .82rem system-ui; margin-top:1rem}
+nav p {margin:0}

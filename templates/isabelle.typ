@@ -127,6 +127,7 @@
 // Typst 0.14 drops ordinary equations in HTML unless explicitly framed.
 #let article(title: none, subtitle: none, body) = {
   set document(title: title)
+  set raw(syntaxes: ("isabelle.sublime-syntax",))
   set page(paper: "a4", margin: (x: 24mm, top: 26mm, bottom: 24mm),
     header: [#text(fill: teal,size: 9pt,smallcaps[Isabelle / Typst]) #h(1fr) #text(size: 9pt)[Formal mathematics]
       #v(-4pt) #line(length: 100%, stroke: .55pt + teal)],

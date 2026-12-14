@@ -15,11 +15,7 @@ ISABELLE_MAKEINDEX=/bin/false
 SETTINGS
 isabelle version
 typst --version
-build_example() {
-  local dir="$stage/examples/$1"
-  isabelle build -o threads=1 -D "$dir"
-  python3 tests/check.py "$dir"
-}
-build_example paper
-build_example ccg
+paper="$stage/examples/paper"
+isabelle build -o threads=1 -D "$paper"
+python3 tests/check.py "$paper"
 python3 tests/negative.py "$stage"

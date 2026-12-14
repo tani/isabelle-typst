@@ -1,0 +1,58 @@
+%YAML 1.2
+---
+name: Isabelle
+file_extensions: [thy, isabelle, isar]
+scope: source.isabelle
+contexts:
+  main:
+    - match: '\(\*'
+      push: comment
+    - match: '"'
+      push: quoted
+    - include: open-cartouche
+    - match: '\b(theory|imports|keywords|begin|end|context|locale|sublocale|interpretation|class|instantiation|instance|notepad|experiment|bundle|unbundle)\b'
+      scope: keyword.control.isabelle
+    - match: '\b(chapter|section|subsection|subsubsection|paragraph|text|txt|typst|ML|ML_file|value|term|thm|typ|print_statement|export_code)\b'
+      scope: keyword.control.document.isabelle
+    - match: '\b(lemma|theorem|corollary|proposition|schematic_goal|definition|abbreviation|fun|function|primrec|datatype|codatatype|inductive|inductive_set|coinductive|type_synonym|typedef|consts|notation|lemmas|named_theorems|declare|axiomatization)\b'
+      scope: keyword.declaration.isabelle
+    - match: '\b(proof|qed|by|done|apply|apply_end|using|unfolding|supply|from|with|then|hence|thus|have|show|obtain|consider|assume|presume|fix|let|define|case|next|also|finally|moreover|ultimately|note|include|prefer|defer|subgoal)\b'
+      scope: keyword.control.proof.isabelle
+    - match: '\b(sorry|oops)\b'
+      scope: invalid.illegal.unchecked.isabelle
+    - match: '\b(fixes|assumes|shows|obtains|defines|where|for|and|if|when|is|in|includes|notes|constrains|arbitrary|rule_format)\b'
+      scope: storage.modifier.isabelle
+    - match: '\b(simp|simp_all|auto|blast|fastforce|metis|linarith|arith|force|rule|intro|elim|drule|erule|cases|induction|induct|coinduction|subst|unfold|assumption|exact|standard)\b'
+      scope: support.function.isabelle
+    - include: inner
+  comment:
+    - meta_scope: comment.block.isabelle
+    - match: '\(\*'
+      push: comment
+    - match: '\*\)'
+      pop: true
+  quoted:
+    - meta_scope: string.quoted.double.isabelle
+    - match: '\\["\\]'
+      scope: constant.character.escape.isabelle
+    - match: '"'
+      pop: true
+    - include: inner
+  open-cartouche:
+    - match: '‹|\\<open>'
+      push: cartouche
+  cartouche:
+    - meta_scope: string.other.cartouche.isabelle
+    - include: open-cartouche
+    - match: '›|\\<close>'
+      pop: true
+    - match: '@\{[a-zA-Z_]+'
+      scope: support.function.antiquotation.isabelle
+    - include: inner
+  inner:
+    - match: '\\<\^?[A-Za-z0-9_]+>|[⟹⟶⟷⇒⇔→≡∀∃λ∧∨¬∈∉⊆⊢∖⋀⟦⟧∪∩≤≥≠]|==>|=>|::'
+      scope: keyword.operator.isabelle
+    - match: "('|\\?'?)\\w+"
+      scope: variable.other.isabelle
+    - match: '\b\d+\b'
+      scope: constant.numeric.isabelle

@@ -2,6 +2,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -40,23 +41,21 @@ pdf = subprocess.check_output(["pdftotext", str(base.with_suffix(".pdf")), "-"],
 assert "Theorem 1" in pdf, pdf
 facts = [x["ref"] for x in data if x["kind"] == "theorem"]
 assert '"notation"' in json.dumps(data) and '"block"' in json.dumps(data)
-if example.name == "paper":
-    assert facts == ["twice", "cancel"]
-    assert "palindrome" in [x["ref"] for x in data if x["kind"] == "thm"]
-    assert "induction" in html and "simp_all" in html
-    assert not any(x["ref"] == "qed" for x in data)
-    assert 'function <span><svg' in html
-    with tempfile.TemporaryDirectory() as tmp:
-        short = Path(tmp) / "short.pdf"
-        subprocess.run(["typst", "compile", "--features", "html", "--input", "proofs=hide",
-                        "root.typ", str(short)], cwd=base, check=True)
-        summary = subprocess.check_output(["pdftotext", str(short), "-"], text=True)
-        assert "simp_all" not in summary and "Theorem 2" in summary and "lemma" in summary
-    assert 'class="command"' in html and 'class="inner"' in html
-    assert 'role="doc-bibliography"' in html and "Nipkow" in pdf
-    assert len([i for i in links.refs if i.startswith("ix-")]) == 3
-else:
-    assert facts == ["tree_existence", "parse_tree_sound", "parse_tree_iff",
-                     "tree_parser_correct", "crossed_witness"]
-    assert "∖" in next(x["value"] for x in data if x["ref"] == "crossed_witness")
+assert facts == ["twice", "cancel"]
+assert "palindrome" in [x["ref"] for x in data if x["kind"] == "thm"]
+assert "induction" in html and "simp_all" in html
+assert not any(x["ref"] == "qed" for x in data)
+assert 'function <span><svg' in html
+with tempfile.TemporaryDirectory() as tmp:
+    short = Path(tmp) / "short.pdf"
+    subprocess.run(["typst", "compile", "--features", "html", "--input", "proofs=hide",
+                    "root.typ", str(short)], cwd=base, check=True)
+    summary = subprocess.check_output(["pdftotext", str(short), "-"], text=True)
+    assert "simp_all" not in summary and "Theorem 2" in summary and "lemma" in summary
+assert 'class="command"' in html and 'class="inner"' in html
+assert 'role="doc-bibliography"' in html and "Nipkow" in pdf
+assert len([i for i in links.refs if i.startswith("ix-")]) == 3
+listing = html.split('<code data-lang="isabelle">', 1)[1].split("</code>", 1)[0]
+assert len(set(re.findall(r"color: (#[a-f0-9]+)", listing))) >= 3
+assert '>value</span>' in listing and 'value "rev [1, 2, 1 :: nat]"' in pdf
 print("Verified", example.name, len(facts), "theorems and", len(links.refs), "internal links")

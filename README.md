@@ -7,15 +7,18 @@ Write a paper in an Isabelle/HOL theory and build it with Typst. A single
 with embedded CSS and SVG equations. A theorem printed in the paper is
 retrieved from the proof context at the point where you cite it.
 
-* [Reversing a list](examples/paper/Paper.thy) demonstrates local facts,
-  theorem links, highlighted Isar, an index and a bibliography.
-* [Parsing with witnesses](examples/ccg/CCG.thy) imports the verified
-  [bundled CCG parser](examples/ccg/parser/Tree_Parser.thy) and derives an example
-  of crossed composition. The paper contains five checked results.
+[Read the example](https://tani.github.io/isabelle-typst/) ·
+[PDF](https://tani.github.io/isabelle-typst/document.pdf) ·
+[Isabelle source](examples/paper/Paper.thy) ·
+[執筆ガイド](SKILL.md)
 
-## Build the examples
+The example proves that reversing a list twice gives the original list, then
+uses that fact to prove injectivity. The article demonstrates local facts,
+theorem links, highlighted Isar, an index and a bibliography.
 
-Both papers, their proofs, the bibliography and all templates are included.
+## Build the example
+
+The theory, bibliography, syntax definition and templates are included.
 Run the full test suite from the repository root or an unpacked source archive.
 
 ```sh
@@ -34,12 +37,11 @@ requires a network connection unless the inputs and packages are cached.
 nix develop -c scripts/test
 ```
 
-The [local parser theories](examples/ccg/parser/) are the 13 files required by
-`Tree_Parser` from `tani/isabelle-ccg` at revision
-`05b9b6bf27d48093a9ac5e034b4f89a832aa9127`. This records their origin.
-Isabelle checks the bundled proofs from source during the build.
+GitHub Actions builds the paper with only loopback networking after tool
+setup. Successful builds on `main` publish the generated HTML and PDF to
+GitHub Pages. Pull requests run the checks without deploying.
 
-Look under `build/Isabelle*/examples/{paper,ccg}/output/` or download the
+Look under `build/Isabelle*/examples/paper/output/` or download the
 `isabelle-typst` artifact from a successful [Actions run](https://github.com/tani/isabelle-typst/actions).
 
 | File under output | Contents |
@@ -111,6 +113,25 @@ The [paper template](examples/paper/document/root.typ) sets a title and
 subtitle, includes the generated body, then appends the index and references.
 A session can override `isabelle.typ` and `style.css` through `document_files`
 or supply a variant-specific `root_<variant>.typ`.
+
+## Highlight Isabelle in Typst
+
+The article template automatically highlights `isabelle`, `thy` and `isar`
+listings. To use the syntax in a separate Typst project, copy
+[isabelle.sublime-syntax](templates/isabelle.sublime-syntax) next to your
+Typst file and add the following.
+
+````typst
+#set raw(syntaxes: ("isabelle.sublime-syntax",))
+```isabelle
+lemma twice: "rev (rev xs) = xs"
+  by (induction xs) simp_all
+```
+````
+
+This provides lexical highlighting for examples. Place declarations directly
+in a theory for Isabelle to check them. The engine uses Isabelle's own tokens
+for those declarations and their proofs.
 
 ## Writing conventions
 
