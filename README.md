@@ -10,24 +10,34 @@ retrieved from the proof context at the point where you cite it.
 * [Reversing a list](examples/paper/Paper.thy) demonstrates local facts,
   theorem links, highlighted Isar, an index and a bibliography.
 * [Parsing with witnesses](examples/ccg/CCG.thy) imports the verified
-  [CCG parser](https://github.com/tani/isabelle-ccg) and derives an example
+  [bundled CCG parser](examples/ccg/parser/Tree_Parser.thy) and derives an example
   of crossed composition. The paper contains five checked results.
 
 ## Build the examples
 
-With Nix flakes enabled, run these commands from a clone of this repository.
+Both papers, their proofs, the bibliography and all templates are included.
+Run the full test suite from the repository root or an unpacked source archive.
+
+```sh
+scripts/test
+```
+
+This works offline with Bash, Isabelle2025-2 or Isabelle2026 (including HOL),
+Typst 0.14.2, Python 3 and Poppler's `pdftotext` on PATH. The script uses a
+temporary Isabelle user directory and requires no Git history, additional
+checkout, TeX installation or remote Typst packages.
+
+If you need the tools, the Nix flake supplies them. Initial provisioning
+requires a network connection unless the inputs and packages are cached.
 
 ```sh
 nix develop -c scripts/test
-# Include the parser example and its pinned theory dependencies
-git clone https://github.com/tani/isabelle-ccg.git ../isabelle-ccg
-nix develop -c scripts/test ../isabelle-ccg
 ```
 
-The test script uses a temporary Isabelle user directory. The flake supplies
-Isabelle2025-2, Typst 0.14.2, Python and Poppler on the Linux CI runner.
-The same script supports Isabelle2026 with these tools on PATH. The examples
-require no TeX installation or changes to Isabelle itself.
+The [local parser theories](examples/ccg/parser/) are the 13 files required by
+`Tree_Parser` from `tani/isabelle-ccg` at revision
+`05b9b6bf27d48093a9ac5e034b4f89a832aa9127`. This records their origin.
+Isabelle checks the bundled proofs from source during the build.
 
 Look under `build/Isabelle*/examples/{paper,ccg}/output/` or download the
 `isabelle-typst` artifact from a successful [Actions run](https://github.com/tani/isabelle-typst/actions).

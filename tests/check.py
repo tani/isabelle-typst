@@ -14,6 +14,11 @@ class Links(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         props = dict(attrs)
+        # Bibliographic links may point outside the page. Rendering must work offline.
+        if tag != "a":
+            for attr in ("src", "href", "xlink:href", "poster", "srcset"):
+                if attr in props:
+                    assert props[attr].startswith(("#", "data:")), (tag, attr, props[attr])
         if "id" in props:
             self.ids.add(props["id"])
         href = props.get("href", "")
@@ -29,6 +34,8 @@ links.feed(html)
 assert not links.refs - links.ids, links.refs - links.ids
 assert "thm-1" in links.refs
 assert "<svg" in html and "<style>" in html
+css = (base / "style.css").read_text()
+assert css in html and "@import" not in css.lower() and "url(" not in css.lower()
 pdf = subprocess.check_output(["pdftotext", str(base.with_suffix(".pdf")), "-"], text=True)
 assert "Theorem 1" in pdf, pdf
 facts = [x["ref"] for x in data if x["kind"] == "theorem"]

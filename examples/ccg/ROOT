@@ -1,5 +1,5 @@
 session Typst_CCG = HOL +
   options [document = pdf, document_build = typst, document_output = "output"]
-  directories "../../theories" "ccg"
+  directories "../../theories" "parser"
   theories Typst CCG
   document_files "root.typ"

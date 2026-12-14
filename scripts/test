@@ -21,10 +21,5 @@ build_example() {
   python3 tests/check.py "$dir"
 }
 build_example paper
-if [[ -n "${1:-}" ]]; then
-  mkdir -p "$stage/examples/ccg/ccg"
-  git -C "$1" archive 05b9b6bf27d48093a9ac5e034b4f89a832aa9127 -- '*.thy' |
-    tar xf - -C "$stage/examples/ccg/ccg"
-  build_example ccg
-fi
+build_example ccg
 python3 tests/negative.py "$stage"
