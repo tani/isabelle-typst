@@ -1,0 +1,20 @@
+:root {color-scheme:light; --accent:#14675f; color:#182f37; font: 1.18rem/1.6 Georgia,serif}
+body {max-width: 42rem; margin: 4rem auto; padding: 0 1.2rem; overflow-wrap:anywhere}
+body::before {content:"ISABELLE / TYPST"; display:block; letter-spacing:.16em; font: bold .74rem system-ui;
+  color:var(--accent); padding-bottom:.6rem; border-bottom:1px solid}
+h1,h2,h3 {line-height:1.16; text-wrap:balance}
+h2,h3,a,.theorem strong {color:var(--accent)}
+h2 {margin:1.5em 0 .5em; font-size:1.35rem}
+h3 {font-size:1.14rem}
+a {text-underline-offset:.16em}
+.theorem {border-left:3px solid var(--accent); padding:.35em 1em; margin:1.25em 0; overflow:auto; background:#f4f8f7}
+.isar {font-size:.81rem; white-space:pre-wrap; margin:.2rem 0}
+.proof {padding-left:1.25rem}
+.command {font-weight:bold;color:var(--accent)}
+.keyword {color:#674186}
+.inner {color:#173f78}
+.comment {color:#556}
+:target {background:#fff2bd}
+[role=doc-bibliography] ul {padding:0}
+svg.typst-frame {max-width:100%}
+@media(max-width:540px) {body{margin:1.75rem auto; font-size: .94rem} h1{font-size:1.72rem}}

@@ -1,0 +1,25 @@
+name: Check PDF and HTML
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  documents:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: tani/isabelle-ccg
+          ref: 05b9b6bf27d48093a9ac5e034b4f89a832aa9127
+          path: build/ccg-source
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v32
+      - run: nix develop --no-update-lock-file -c scripts/test build/ccg-source
+      - uses: actions/upload-artifact@v4
+        with:
+          name: isabelle-typst
+          if-no-files-found: error
+          path: build/Isabelle*/examples/*/output/

@@ -1,0 +1,5 @@
+session Typst_Paper = HOL +
+  options [document = pdf, document_build = typst, document_output = "output"]
+  directories "../../theories"
+  theories Typst Paper
+  document_files "root.typ" "references.bib"

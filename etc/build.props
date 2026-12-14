@@ -1,0 +1,5 @@
+title = Isabelle/Typst document engine
+module = lib/isabelle_typst.jar
+requirements = env:ISABELLE_SCALA_JAR
+sources = src/engine.scala
+services = isabelle.typst.Engine

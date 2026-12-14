@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+export USER_HOME="$tmp"
+stage=$(python3 scripts/stage.py)
+isabelle components -u "$stage"
+cat >> "$(isabelle getenv -b ISABELLE_HOME_USER)/etc/settings" <<'SETTINGS'
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms128m -Xmx1000m -Xss8m"
+ISABELLE_PDFLATEX=/bin/false
+ISABELLE_LUALATEX=/bin/false
+ISABELLE_BIBTEX=/bin/false
+ISABELLE_MAKEINDEX=/bin/false
+SETTINGS
+isabelle version
+typst --version
+build_example() {
+  local dir="$stage/examples/$1"
+  isabelle build -o threads=1 -D "$dir"
+  python3 tests/check.py "$dir"
+}
+build_example paper
+if [[ -n "${1:-}" ]]; then
+  mkdir -p "$stage/examples/ccg/ccg"
+  git -C "$1" archive 05b9b6bf27d48093a9ac5e034b4f89a832aa9127 -- '*.thy' |
+    tar xf - -C "$stage/examples/ccg/ccg"
+  build_example ccg
+fi
+python3 tests/negative.py "$stage"
