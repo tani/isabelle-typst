@@ -1,0 +1,5 @@
+session Typst_Theories = HOL +
+  options [document = pdf, document_build = typst, document_output = "output"]
+  directories "theories"
+  theories Typst First Middle Last
+  document_files "root.typ" "LICENSE"

@@ -1158,7 +1158,10 @@ and its editable sources do not include the installers or actions.
 
 Nixpkgs (revision in flake.lock, individual packages have their own terms)
 https://github.com/NixOS/nixpkgs/blob/f68407657ad294471eb4b2e65d193df26edf729f/COPYING
-Python 3 standard library — https://docs.python.org/3/license.html
+Isabelle supplies the Scala compiler, JDK and libraries for the checks.
+The tests use jsoup (MIT, https://jsoup.org/) for HTML and iText 2.1.5
+(com.lowagie.text.pdf) for PDF data. See the license files in the
+Isabelle distribution. No jars are copied into the component or paper.
 GNU Bash — https://www.gnu.org/software/bash/
 GitHub Actions (MIT)
 https://github.com/actions/checkout/blob/v5/LICENSE

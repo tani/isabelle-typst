@@ -10,7 +10,7 @@ export USER_HOME="$tmp"
 # Limit the published example to the reviewed fonts bundled with Typst.
 unset TYPST_FONT_PATHS
 export TYPST_IGNORE_SYSTEM_FONTS=true
-stage=$(python3 scripts/stage.py)
+stage=$(isabelle scala scripts/Stage.scala)
 isabelle components -u "$stage"
 cat >> "$(isabelle getenv -b ISABELLE_HOME_USER)/etc/settings" <<'SETTINGS'
 ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms128m -Xmx1000m -Xss8m"
@@ -23,6 +23,43 @@ isabelle version
 typst --version
 paper="$stage/examples/paper"
 isabelle build -o threads=1 -D "$paper"
-python3 -S tests/check.py "$paper"
-python3 tests/theories.py "$stage"
-python3 tests/negative.py "$stage"
+
+prepare_session() {
+  mkdir -p "$1/document"
+  cp -R "$stage/theories" "$1/"
+  cp "$stage/templates/root.typ" "$1/document/"
+}
+
+multi="$tmp/multi"
+prepare_session "$multi"
+cp tests/theories/{ROOT,*.thy} "$multi/"
+printf '%s' "Author's own license" > "$multi/document/LICENSE"
+isabelle build -D "$multi"
+isabelle export -n -d "$multi" -O "$multi/exports" -x '*:typst/**' Typst_Theories
+isabelle scala tests/Check.scala "$paper" "$multi"
+
+invalid="$tmp/invalid"
+prepare_session "$invalid"
+cat > "$invalid/ROOT" <<'ROOT'
+session Typst_Error = HOL +
+  options [document = pdf, document_output = "output", document_build = typst]
+  directories "theories"
+  theories Typst Invalid
+  document_files "root.typ"
+ROOT
+
+# Failures must originate at the expected validation boundary.
+expect_failure() {
+  printf '%s\n' 'theory Invalid imports Typst begin' "typst \<open>$1\<close>" end > "$invalid/Invalid.thy"
+  if isabelle build -D "$invalid" > "$tmp/log" 2>&1 || ! grep -Fq "$2" "$tmp/log"; then
+    cat "$tmp/log" >&2
+    echo "Expected failure mentioning $2" >&2
+    exit 1
+  fi
+  echo "Correctly rejected $1"
+}
+
+expect_failure '@{thm absent_typst_fact}' 'absent_typst_fact'
+expect_failure '@{ref missing}' 'Unresolved theorem reference'
+expect_failure '@{theorem refl} @{theorem refl}' 'Duplicate theorem label'
+expect_failure '#noSuchTypstFunction()' 'noSuchTypstFunction'

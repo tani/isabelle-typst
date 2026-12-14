@@ -9,10 +9,13 @@ Run the commands below from the repository root.
 nix develop --no-update-lock-file -c scripts/test
 ```
 
-The [flake](flake.nix) supplies Isabelle/HOL, Typst and Python. Provisioning
-may need network access on the first run. With Bash, Isabelle2025-2 or
-Isabelle2026 with HOL, Typst 0.14.2 and Python 3 already on PATH, run
-`scripts/test` directly. The suite works offline from a source archive.
+The [flake](flake.nix) supplies Isabelle/HOL and Typst. Provisioning may
+need network access on the first run. With Bash, Isabelle2025-2 or
+Isabelle2026 with HOL and Typst 0.14.2 on PATH, run `scripts/test` directly.
+The suite works offline from a source archive. Both Scala scripts run with
+`isabelle scala`, which supplies the compiler, JDK and classpath.
+[Check.scala](tests/Check.scala) uses Isabelle/Scala JSON and jsoup for
+the structured export and the HTML document.
 
 [The test script](scripts/test) registers the component in a temporary
 Isabelle user directory. It points the TeX, bibliography and index commands
@@ -22,17 +25,19 @@ Isabelle worker. The generated project remains under
 
 | Check | What it verifies |
 | --- | --- |
-| [Paper](tests/check.py) | Visible and hidden proofs, theorem labels, highlighted code, bibliography, internal HTML links and embedded assets |
-| [Multiple theories](tests/theories.py) | Session order, forward references, literal text, Unicode and agreement between ML exports and the assembled document |
-| [Expected failures](tests/negative.py) | Unknown facts, unresolved links, duplicate labels and invalid Typst commands |
+| [Paper](tests/Check.scala) | Visible and hidden proofs, theorem labels, highlighted code, bibliography, internal HTML links and embedded assets |
+| [Multiple theories](tests/theories) | Session order, forward references, literal text, Unicode and agreement between ML exports and the assembled document |
+| [Expected failures](scripts/test) | Unknown facts, unresolved links, duplicate labels and invalid Typst commands |
 
 ### PDF checks
 
-[The PDF reader](tests/typst_pdf.py) uses only the Python standard library.
-The suite runs `tests/check.py` with `python3 -S` and reads both PDF files
-as bytes. The reader follows the cross-reference table and page tree, decompresses
-page streams and maps glyphs in `Tj` and `TJ` operations through each font's
-`ToUnicode` map. Bookmarks and metadata do not count as page text.
+The PDF checks read the actual output bytes using Isabelle’s bundled iText.
+`PdfReader` follows the cross-reference table and page tree, reads the
+attachment name tree and decompresses page streams. `PdfContentParser`
+identifies the text operands of `Tj` and `TJ`. The checks decode those
+operands through each selected font’s `ToUnicode` map. This avoids the
+width calculations in iText’s text extractor, which fail for this fixture.
+Bookmarks, metadata and attachments do not count as page text.
 
 The checks require `simp_all` in the full paper and its absence in the
 `proofs=hide` build. Both versions must retain the theorem labels, lemma,
@@ -43,12 +48,12 @@ To repeat the paper checks on existing output, run the following in the
 development shell.
 
 ```sh
-python3 -S tests/check.py build/Isabelle*/examples/paper
+isabelle scala tests/Check.scala build/Isabelle*/examples/paper
 ```
 
 Select one version explicitly if both staged directories exist. The reader
-targets this fixture's Typst 0.14.2 PDF layout, including a classic xref table,
-a flat page tree and Identity-H fonts with `bfchar` mappings. When updating
+targets this fixture's Typst 0.14.2 PDF layout, including
+Identity-H fonts with `bfchar` mappings. When updating
 Typst, check the emitted structure and inspect the rendered pages for layout
 changes. Text checks alone cannot detect clipping or bad line breaks.
 
@@ -80,14 +85,14 @@ the bundled template requires no change.
 
 ## Editing the component
 
-[The staging script](scripts/stage.py) copies the component into
+[The staging script](scripts/Stage.scala) copies the component into
 `build/<Isabelle version>/` and adapts ML and Scala interfaces for
 Isabelle2025-2. Edit the tracked sources and rerun the script. Each
 compatibility replacement must match exactly once. When changing shared
 templates, force a clean build of the affected session.
 
 ```sh
-stage=$(python3 scripts/stage.py)
+stage=$(isabelle scala scripts/Stage.scala)
 isabelle components -u "$stage"
 isabelle build -c -D "$stage/examples/paper"
 ```
@@ -122,7 +127,7 @@ Before updating Typst or changing fonts, check the version and checksum of
 with the faces in the PDF and the glyphs used for HTML equations. Check ICC
 profiles and any added styles, images or third-party code. Update the notices,
 including copyright statements, attribution, license texts and source links,
-then update the reviewed font list in [tests/check.py](tests/check.py).
+then update the reviewed font list in [tests/Check.scala](tests/Check.scala).
 Keep the upstream notices for separately installed tools distinct from the
 assets included in the paper.
 

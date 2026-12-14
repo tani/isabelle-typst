@@ -30,12 +30,11 @@ The document engine uses **Isabelle/HOL and Typst**. The example includes
 its theory, bibliography, templates and syntax definition.
 
 From the repository root, run `nix develop` to get the tools. Skip this step
-if Isabelle2025-2 or Isabelle2026 with HOL, Typst 0.14.2 and Python 3 are
-already on PATH. The setup script uses Python to adapt the component to
-your Isabelle version.
+if Isabelle2025-2 or Isabelle2026 with HOL and Typst 0.14.2 are already on
+PATH. The setup script runs with Isabelle’s bundled Scala compiler.
 
 ```sh
-stage=$(python3 scripts/stage.py)
+stage=$(isabelle scala scripts/Stage.scala)
 isabelle components -u "$stage"
 isabelle build -D "$stage/examples/paper"
 ```

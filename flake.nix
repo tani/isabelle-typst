@@ -12,7 +12,7 @@
         let pkgs = nixpkgs.legacyPackages.${system};
         in {
           default = pkgs.mkShellNoCC {
-            packages = with pkgs; [ isabelle typst python3 ];
+            packages = with pkgs; [ isabelle typst ];
           };
         });
     };
