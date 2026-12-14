@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Masaya Taniguchi
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Prepare a component for one Isabelle version, leaving the sources unchanged."""
 from pathlib import Path
 import shutil
@@ -14,7 +17,8 @@ dest = root / "build" / version
 for directory in ("etc", "src", "templates", "theories", "examples"):
     shutil.copytree(root / directory, dest / directory, dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns("output"))
-shutil.copy2(root / "THIRD_PARTY_NOTICES.txt", dest)
+for name in ("LICENSE", "THIRD_PARTY_NOTICES.txt"):
+    shutil.copy2(root / name, dest)
 
 
 def replace(file, old, new):

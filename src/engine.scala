@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Masaya Taniguchi
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package isabelle.typst
 
 import isabelle._
@@ -9,8 +12,14 @@ class Engine extends Document_Build.Engine("typst") {
   ): Directory = {
     val out = context.make_directory(dir, doc)
     val info = context.session_context.sessions_structure(context.session)
-    val templates = Path.explode("$ISABELLE_TYPST_HOME/templates")
+    val home = Path.explode("$ISABELLE_TYPST_HOME")
+    val templates = home + Path.basic("templates")
     val files = info.document_files
+    // The editable export contains project sources. Keep the paper's own LICENSE separate.
+    val license = Path.basic("Isabelle-Typst-LICENSE.txt")
+    if (files.exists(_._2 == license))
+      error("Reserved Isabelle/Typst document file: " + license.implode)
+    Isabelle_System.copy_file(home + Path.basic("LICENSE"), out + license)
     for (file <- List("root.typ", "isabelle.typ", "isabelle.sublime-syntax", "style.css").map(Path.basic)
          if !files.exists(_._2 == file))
       Isabelle_System.copy_file_base(templates, file, out)

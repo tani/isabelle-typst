@@ -1,3 +1,6 @@
+/* Copyright (C) 2026 Masaya Taniguchi */
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 :root {color-scheme:light; --accent:#14675f; color:#182f37; font: 1.18rem/1.6 Georgia,serif}
 body {max-width: 42rem; margin: 4rem auto; padding: 0 1.2rem; overflow-wrap:anywhere}
 body::before {content:"ISABELLE / TYPST"; display:block; letter-spacing:.16em; font: bold .74rem system-ui;

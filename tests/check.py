@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Masaya Taniguchi
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Regression tests on the actual session outputs, including link destinations."""
 from html import unescape
 from html.parser import HTMLParser
@@ -31,16 +34,21 @@ class Links(HTMLParser):
             self.refs.add(href[1:])
 
 
-def check_pdf_assets(pdf, notices):
+def check_pdf_assets(pdf, documents):
     objs, trailer = objects(pdf)
     catalog = lookup(objs, trailer, b"Root")
-    # Follow the attachment's name tree entry. A stray stream is not sufficient.
-    entry = re.search(rb"/EmbeddedFiles\s*<<\s*/Names\s*\[\(THIRD_PARTY_NOTICES\.txt\) (\d+) 0 R", catalog)
-    assert entry, "Missing third-party notices in the PDF attachment list"
-    spec = objs[int(entry[1])]
-    assert b"/Type /Filespec" in spec
-    attachment = lookup(objs, spec, b"F")
-    assert b"/Type /EmbeddedFile" in attachment and stream(attachment) == notices
+    # Follow the name tree so stray streams cannot satisfy the test.
+    names = re.search(rb"/EmbeddedFiles\s*<<\s*/Names\s*\[([^]]+)\]", catalog)
+    assert names, "Missing PDF attachments"
+    entries = re.findall(rb"\(([^)]+)\) (\d+) 0 R", names[1])
+    attachments = {}
+    for name, ref in entries:
+        spec = objs[int(ref)]
+        assert b"/Type /Filespec" in spec
+        attachment = lookup(objs, spec, b"F")
+        assert b"/Type /EmbeddedFile" in attachment
+        attachments[name.decode()] = stream(attachment)
+    assert attachments == documents, "Incorrect PDF license or third-party notices"
 
     reviewed = {"LibertinusSerif-Regular", "LibertinusSerif-Italic", "LibertinusSerif-Bold",
                 "NewCMMath-Book", "DejaVuSansMono", "DejaVuSansMono-Bold"}
@@ -62,15 +70,25 @@ example = Path(sys.argv[1])
 base = example / "output" / "document"
 data = json.loads((base / "isabelle.json").read_text())
 html = (base / "index.html").read_text()
-notice_file = Path(__file__).resolve().parents[1] / "THIRD_PARTY_NOTICES.txt"
+repo = Path(__file__).resolve().parents[1]
+notice_file = repo / "THIRD_PARTY_NOTICES.txt"
 notices = notice_file.read_bytes()
 for term in (b"SIL OPEN FONT LICENSE", b"GUST Font License", b"LPPL Version 1.3c",
              b"Bitstream Vera Fonts Copyright", b"Arev Fonts Copyright", b"CC0 1.0 Universal",
              b"ISABELLE COPYRIGHT NOTICE", b"Apache License"):
     assert term in notices, term
-assert (base / notice_file.name).read_bytes() == notices
-section = re.search(r"<details>\s*<summary>Third-party notices</summary>\s*<pre>(.*?)</pre>", html, re.S)
-assert section and unescape(section[1]).encode() == notices
+license_text = (repo / "LICENSE").read_bytes()
+assert b"GNU GENERAL PUBLIC LICENSE" in license_text and b"Version 3, 29 June 2007" in license_text
+documents = {"Isabelle-Typst-LICENSE.txt": license_text, notice_file.name: notices}
+sections = re.findall(r"<details>\s*<summary>([^<]+)</summary>\s*<pre>(.*?)</pre>", html, re.S)
+embedded = {title: unescape(body).encode() for title, body in sections}
+assert embedded.get("Isabelle/Typst · GPL-3.0-or-later") == license_text
+assert embedded.get("Third-party notices") == notices
+for name, content in documents.items():
+    assert (base / name).read_bytes() == content, name
+syntax = (base / "isabelle.sublime-syntax").read_bytes()
+assert syntax == (repo / "templates/isabelle.sublime-syntax").read_bytes()
+assert b"SPDX-License-Identifier: GPL-3.0-or-later" in syntax
 assert "@font-face" not in html.lower(), "Review web font licenses"
 links = Links()
 links.feed(html)
@@ -94,13 +112,13 @@ assert len(set(re.findall(r"color: (#[a-f0-9]+)", listing))) >= 3
 assert '>value</span>' in listing
 
 full = base.with_suffix(".pdf").read_bytes()
-check_pdf_assets(full, notices)
+check_pdf_assets(full, documents)
 pdf = pdf_text(full)
 assert "simp_all" in pdf, pdf
 short = subprocess.check_output(
     ["typst", "compile", "--features", "html", "--input", "proofs=hide",
      "--format", "pdf", "root.typ", "-"], cwd=base)
-check_pdf_assets(short, notices)
+check_pdf_assets(short, documents)
 summary = pdf_text(short)
 assert "simp_all" not in summary, summary
 for text in (pdf, summary):
@@ -115,5 +133,5 @@ probe = subprocess.check_output(
     input=b'#set document(title: "MetadataOnly")\nFirst page\n#pagebreak()\nSecond page')
 assert pdf_text(probe) == "First page\nSecond page"
 
-print("Verified third-party notices in the editable project, HTML and both PDFs")
+print("Verified GPL and third-party notices in the editable project, HTML and both PDFs")
 print("Verified", example.name, len(facts), "theorems and", len(links.refs), "internal links")

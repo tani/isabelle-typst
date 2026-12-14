@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Masaya Taniguchi
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)

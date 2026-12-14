@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Masaya Taniguchi
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Check independent theory fragments, Unicode, quoting and document-wide references."""
 import json
 from pathlib import Path
@@ -12,11 +15,12 @@ with tempfile.TemporaryDirectory() as d:
     shutil.copytree(stage / "theories", root / "theories")
     (root / "document").mkdir()
     shutil.copy(stage / "templates/root.typ", root / "document")
+    (root / "document/LICENSE").write_text("Author's own license")
     (root / "ROOT").write_text('''session Typst_Theories = HOL +
   options [document = pdf, document_build = typst, document_output = "output"]
   directories "theories"
   theories Typst First Middle Last
-  document_files "root.typ"
+  document_files "root.typ" "LICENSE"
 ''')
     (root / "First.thy").write_text(r'''theory First imports Typst begin
 section \<open>First result\<close>
@@ -37,6 +41,8 @@ end
 ''')
     subprocess.run(["isabelle", "build", "-D", d], check=True)
     out = root / "output/document"
+    assert (out / "LICENSE").read_text() == "Author's own license"
+    assert (out / "Isabelle-Typst-LICENSE.txt").read_bytes() == (stage / "LICENSE").read_bytes()
     data = json.loads((out / "isabelle.json").read_text())
     body = (out / "body.typ").read_text()
     html = (out / "index.html").read_text()

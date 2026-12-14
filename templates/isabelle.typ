@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Masaya Taniguchi
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Only authored source is interpreted. All Isabelle values stay data.
 #let data = json("isabelle.json")
 #let teal = rgb("#14675f")

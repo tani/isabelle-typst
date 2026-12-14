@@ -7,6 +7,12 @@ Scope
 These notices apply to the named third-party materials. They do not grant
 a license to original Isabelle/Typst code or to papers written with it.
 
+The bundled isabelle.sublime-syntax is an Isabelle/Typst source file.
+It uses the Sublime Text syntax definition format. No Sublime Text
+application, package or third-party Isabelle grammar is bundled with it.
+For this file and the other original project sources, see GPL-3.0-or-later
+in LICENSE (Isabelle-Typst-LICENSE.txt in editable document exports).
+
 The example "Reversing a list" includes font subsets in its PDF and glyph
 outlines in its HTML equations. Its PDF also embeds the sRGB-v4 ICC profile.
 The browser selects local fonts for the surrounding HTML text. The source

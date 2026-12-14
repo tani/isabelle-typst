@@ -28,7 +28,7 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           mkdir build/site
-          cp build/Isabelle*/examples/paper/output/{document/index.html,document/THIRD_PARTY_NOTICES.txt,document.pdf} build/site/
+          cp build/Isabelle*/examples/paper/output/{document/index.html,document/Isabelle-Typst-LICENSE.txt,document/THIRD_PARTY_NOTICES.txt,document.pdf} build/site/
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:

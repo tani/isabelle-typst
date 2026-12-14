@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Masaya Taniguchi
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 {
   description = "Isabelle/Typst v0.5 development environment";
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";

@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Masaya Taniguchi
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 #import "isabelle.typ": article, subject-index
 #show: article.with(title: "Reversing a list", subtitle: "Two consequences of structural induction")
 #context if target() == "html" {
@@ -10,12 +13,16 @@
 #subject-index()
 #bibliography("references.bib", title: "References")
 
-#let notices = "THIRD_PARTY_NOTICES.txt"
-#context if target() == "html" {
-  html.elem("details", {
-    html.elem("summary", [Third-party notices])
-    html.elem("pre", text(read(notices)))
-  })
-} else {
-  pdf.attach(notices, description: "Third-party notices", mime-type: "text/plain")
+#context for (file, title) in (
+  ("Isabelle-Typst-LICENSE.txt", "Isabelle/Typst · GPL-3.0-or-later"),
+  ("THIRD_PARTY_NOTICES.txt", "Third-party notices"),
+) {
+  if target() == "html" {
+    html.elem("details", {
+      html.elem("summary", text(title))
+      html.elem("pre", text(read(file)))
+    })
+  } else {
+    pdf.attach(file, description: title, mime-type: "text/plain")
+  }
 }

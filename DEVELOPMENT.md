@@ -95,13 +95,26 @@ isabelle build -c -D "$stage/examples/paper"
 This manual workflow registers the component in your own Isabelle
 configuration. Use `scripts/test` for an isolated test run.
 
+## Licensing the exported files
+
+Keep the copyright and `SPDX-License-Identifier: GPL-3.0-or-later` headers
+on original project sources. The syntax definition is maintained in
+[templates/isabelle.sublime-syntax](templates/isabelle.sublime-syntax).
+Its first two lines are the YAML directive and document separator. Keep
+the header below them so the syntax loader can read the file.
+
+Staging copies [LICENSE](LICENSE) to the component root. The engine writes
+it as `Isabelle-Typst-LICENSE.txt` alongside the exported templates. This
+name is reserved so a paper can supply its own `LICENSE` via `document_files`.
+The example embeds the library license and third-party notices separately
+in HTML and PDF. Other papers choose their own publication notices.
+
 ## Third-party materials
 
 [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) is the single source for
 the example. Staging copies it to the component root. The example's
 [ROOT](examples/paper/ROOT) includes it in the editable project and
 [root.typ](examples/paper/document/root.typ) embeds it in both formats.
-Other papers control their own notices.
 
 Before updating Typst or changing fonts, check the version and checksum of
 `typst-assets` in Typst's Cargo.lock. Compare its NOTICE and the font metadata
@@ -113,8 +126,8 @@ Keep the upstream notices for separately installed tools distinct from the
 assets included in the paper.
 
 The test script disables system font discovery and clears custom font paths
-for reproducible exports. The tests compare the repository file byte for byte
-with the editable copy, decoded HTML and both PDF attachments. They flag
+for reproducible exports. The tests compare both repository texts byte for byte
+with the editable copies, decoded HTML and attachments in both PDFs. They flag
 unexpected PDF fonts and CSS web fonts for review. These checks cover this
 example and do not audit new assets automatically.
 
@@ -125,7 +138,7 @@ environment, then runs the suite with only loopback networking for
 communication between Isabelle/Scala and Isabelle/ML. The
 [workflow runs](https://github.com/tani/isabelle-typst/actions) retain the
 complete `isabelle-typst` artifact, including the editable Typst project.
-Successful builds on `main` publish `document/index.html`, `document.pdf`
-and `document/THIRD_PARTY_NOTICES.txt`
+Successful builds on `main` publish `document/index.html`, `document.pdf`,
+`document/Isabelle-Typst-LICENSE.txt` and `document/THIRD_PARTY_NOTICES.txt`
 at the root of [GitHub Pages](https://tani.github.io/isabelle-typst/).
 Pull requests run the checks without deploying.
