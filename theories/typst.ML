@@ -1,5 +1,5 @@
 (* Copyright (C) 2026 Masaya Taniguchi *)
-(* SPDX-License-Identifier: GPL-3.0-or-later *)
+(* SPDX-License-Identifier: 0BSD *)
 
 (* Isabelle/Typst: retain Pretty markup and the presentation context at each command. *)
 structure Typst =

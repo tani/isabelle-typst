@@ -1,5 +1,5 @@
 // Copyright (C) 2026 Masaya Taniguchi
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: 0BSD
 
 #import "isabelle.typ": article, subject-index
 #show: article.with(title: "Reversing a list", subtitle: "Two consequences of structural induction")
@@ -14,7 +14,7 @@
 #bibliography("references.bib", title: "References")
 
 #context for (file, title) in (
-  ("Isabelle-Typst-LICENSE.txt", "Isabelle/Typst · GPL-3.0-or-later"),
+  ("Isabelle-Typst-LICENSE.txt", "Isabelle/Typst · 0BSD"),
   ("THIRD_PARTY_NOTICES.txt", "Third-party notices"),
 ) {
   if target() == "html" {

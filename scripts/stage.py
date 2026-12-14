@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Masaya Taniguchi
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: 0BSD
 
 """Prepare a component for one Isabelle version, leaving the sources unchanged."""
 from pathlib import Path

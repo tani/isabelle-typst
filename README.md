@@ -12,14 +12,14 @@ retrieved from the proof context at the point where you cite it.
 [Isabelle source](examples/paper/Paper.thy) ·
 [執筆ガイド](SKILL.md) ·
 [Development](DEVELOPMENT.md) ·
-[GPL-3.0-or-later](#license) ·
+[0BSD](#license) ·
 [Third-party notices](THIRD_PARTY_NOTICES.txt)
 
 The example proves that reversing a list twice gives the original list, then
 uses that fact to prove injectivity. The article demonstrates local facts,
 theorem links, highlighted Isar, an index and a bibliography.
 
-The example includes the GPL and third-party notices at the end of the HTML
+The example includes the 0BSD license and third-party notices at the end of the HTML
 page and as PDF attachments. You can also [read the notices as plain text](https://tani.github.io/isabelle-typst/THIRD_PARTY_NOTICES.txt).
 When adapting the example, review the licenses of any fonts or other assets
 you add.
@@ -50,7 +50,7 @@ Open `$stage/examples/paper/output/` to find the following files.
 | --- | --- |
 | `document.pdf` | Typeset paper |
 | `document/index.html` | Self-contained web page |
-| `document/Isabelle-Typst-LICENSE.txt` | GPL for the included Isabelle/Typst source files |
+| `document/Isabelle-Typst-LICENSE.txt` | 0BSD license for the included Isabelle/Typst source files |
 | `document/THIRD_PARTY_NOTICES.txt` | Copyright and license notices for the example |
 | `document/root.typ` | Editable layout and front matter |
 | `document/body.typ` | Document in session order, with theory and line comments |
@@ -133,8 +133,8 @@ lemma twice: "rev (rev xs) = xs"
 
 This project maintains the grammar in the
 [Sublime Text syntax definition format](https://www.sublimetext.com/docs/syntax.html).
-It works directly in Typst. If you redistribute the grammar, preserve its
-copyright and SPDX header and include a copy of the [GPL](LICENSE).
+You can copy, modify and redistribute this file on its own under
+[0BSD](LICENSE).
 
 This provides lexical highlighting for examples. Place declarations directly
 in a theory for Isabelle to check them. The engine uses Isabelle's own tokens
@@ -204,14 +204,10 @@ are checked by Isabelle. Native Typst formulas and prose are author supplied.
 
 Copyright © 2026 Masaya Taniguchi.
 
-Isabelle/Typst is free software. You may redistribute and modify its original
-code, templates, example and syntax definition under the
-[GNU General Public License](LICENSE), version 3 or, at your option, any later
-version (`GPL-3.0-or-later`). It comes without any warranty.
+The original Isabelle/Typst code, templates, syntax definition and example
+are available under the [BSD Zero Clause License](LICENSE) (`0BSD`).
+You may use, modify and redistribute them for any purpose, including
+commercial use, without including a credit or a copy of the license.
 
-Using the tool does not by itself put your own paper under the GPL.
-The editable export includes copies of project files, such as
-`isabelle.typ`, `style.css` and `isabelle.sublime-syntax`, with their own
-license notices. The HTML also embeds the stylesheet. Keep these terms in
-mind when redistributing those files. See [GPL section 2](LICENSE) and the
-[third-party notices](THIRD_PARTY_NOTICES.txt) for other materials.
+You choose the license for your paper. Fonts and other third-party materials
+retain their own terms. See [third-party notices](THIRD_PARTY_NOTICES.txt).

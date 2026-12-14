@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Masaya Taniguchi
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: 0BSD
 
 """Check independent theory fragments, Unicode, quoting and document-wide references."""
 import json

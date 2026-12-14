@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Masaya Taniguchi
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: 0BSD
 
 """Read text from the PDF 1.7 subset emitted by Typst 0.14.2 for our test paper."""
 

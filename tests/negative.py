@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Masaya Taniguchi
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: 0BSD
 
 """Each error must originate at the expected validation boundary."""
 from pathlib import Path

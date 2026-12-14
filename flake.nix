@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Masaya Taniguchi
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: 0BSD
 
 {
   description = "Isabelle/Typst v0.5 development environment";

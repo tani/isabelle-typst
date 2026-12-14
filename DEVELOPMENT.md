@@ -97,8 +97,9 @@ configuration. Use `scripts/test` for an isolated test run.
 
 ## Licensing the exported files
 
-Keep the copyright and `SPDX-License-Identifier: GPL-3.0-or-later` headers
-on original project sources. The syntax definition is maintained in
+We label original project sources with `SPDX-License-Identifier: 0BSD`
+to make their terms easy to identify. Redistributors can omit these headers.
+The syntax definition is maintained in
 [templates/isabelle.sublime-syntax](templates/isabelle.sublime-syntax).
 Its first two lines are the YAML directive and document separator. Keep
 the header below them so the syntax loader can read the file.

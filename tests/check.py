@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Masaya Taniguchi
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: 0BSD
 
 """Regression tests on the actual session outputs, including link destinations."""
 from html import unescape
@@ -78,17 +78,18 @@ for term in (b"SIL OPEN FONT LICENSE", b"GUST Font License", b"LPPL Version 1.3c
              b"ISABELLE COPYRIGHT NOTICE", b"Apache License"):
     assert term in notices, term
 license_text = (repo / "LICENSE").read_bytes()
-assert b"GNU GENERAL PUBLIC LICENSE" in license_text and b"Version 3, 29 June 2007" in license_text
+assert license_text.startswith(b"BSD Zero Clause License\n")
+assert b"for any purpose with or without fee is hereby granted." in b" ".join(license_text.split())
 documents = {"Isabelle-Typst-LICENSE.txt": license_text, notice_file.name: notices}
 sections = re.findall(r"<details>\s*<summary>([^<]+)</summary>\s*<pre>(.*?)</pre>", html, re.S)
 embedded = {title: unescape(body).encode() for title, body in sections}
-assert embedded.get("Isabelle/Typst · GPL-3.0-or-later") == license_text
+assert embedded.get("Isabelle/Typst · 0BSD") == license_text
 assert embedded.get("Third-party notices") == notices
 for name, content in documents.items():
     assert (base / name).read_bytes() == content, name
 syntax = (base / "isabelle.sublime-syntax").read_bytes()
 assert syntax == (repo / "templates/isabelle.sublime-syntax").read_bytes()
-assert b"SPDX-License-Identifier: GPL-3.0-or-later" in syntax
+assert b"SPDX-License-Identifier: 0BSD" in syntax
 assert "@font-face" not in html.lower(), "Review web font licenses"
 links = Links()
 links.feed(html)
@@ -133,5 +134,5 @@ probe = subprocess.check_output(
     input=b'#set document(title: "MetadataOnly")\nFirst page\n#pagebreak()\nSecond page')
 assert pdf_text(probe) == "First page\nSecond page"
 
-print("Verified GPL and third-party notices in the editable project, HTML and both PDFs")
+print("Verified 0BSD and third-party notices in the editable project, HTML and both PDFs")
 print("Verified", example.name, len(facts), "theorems and", len(links.refs), "internal links")

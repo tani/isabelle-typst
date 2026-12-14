@@ -2,7 +2,7 @@
 ---
 # Isabelle/Typst — https://github.com/tani/isabelle-typst
 # Copyright (C) 2026 Masaya Taniguchi
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: 0BSD
 
 name: Isabelle
 file_extensions: [thy, isabelle, isar]
