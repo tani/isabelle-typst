@@ -1,7 +1,25 @@
 // Only authored source is interpreted. All Isabelle values stay data.
 #let data = json("isabelle.json")
 #let teal = rgb("#14675f")
-#let facts = data.filter(x => x.kind == "theorem").map(x => x.ref)
+// Exports use theory-local indices. Resolve them once in document order.
+#let starts = (:)
+#let facts = (:)
+#let location(x) = x.theory + ":" + x.line
+#for (i, x) in data.enumerate() {
+  if x.theory not in starts { starts.insert(x.theory, i) }
+  if x.kind == "theorem" {
+    if x.ref in facts {
+      panic("Duplicate theorem label " + x.ref + " at " +
+        facts.at(x.ref).location + ", " + location(x))
+    }
+    facts.insert(x.ref, (number: facts.len() + 1, location: location(x)))
+  }
+}
+#for x in data {
+  if x.kind == "ref" and x.ref not in facts {
+    panic("Unresolved theorem reference " + x.ref + " at " + location(x))
+  }
+}
 #let entries = data.enumerate().filter(p => p.last().kind == "idx")
 #let levels = (chapter: 1, section: 1, subsection: 2, subsubsection: 3, paragraph: 4)
 
@@ -67,7 +85,7 @@
 }
 
 #let fact(x) = {
-  let n = 1 + facts.position(key => key == x.ref)
+  let n = facts.at(x.ref).number
   let title = [*Theorem #n*~#text(x.ref)]
   let content = context {
     if target() == "html" {
@@ -95,13 +113,15 @@
   else if k in ("proof","statement") {code(x)}
   else if k == "theorem" {fact(x)}
   else if k == "ref" {
-    let n = 1 + facts.position(s => s == x.ref)
+    let n = facts.at(x.ref).number
     link(label("thm-" + str(n)))[Theorem #n]
   } else if k == "idx" {
     [#emph(x.ref)#label("ix-" + str(i))]
   } else if k == "cite" {cite(label(x.ref))}
   else {formula(x.tree)}
 }
+
+#let in-theory(name) = i => isa(starts.at(name) + i)
 
 #let subject-index(title: "Index") = {
   let terms = entries.map(p => p.last().ref).dedup().sorted(key: lower)

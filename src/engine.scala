@@ -2,63 +2,6 @@ package isabelle.typst
 
 import isabelle._
 import isabelle.Document_Build.{Context, Directory, Document_Output, Document_Variant}
-import scala.collection.mutable.ListBuffer
-
-/** Keep the presentation tree. PIDE typing payloads are annotations, not printed text. */
-private object Presentation {
-  def tree(t: XML.Tree): JSON.T = t match {
-    case XML.Text(s) => Symbol.decode(s)
-    case XML.Wrapped_Elem(_, _, visible) => node("group", Nil, visible)
-    case XML.Elem(Markup(k, props), body) => node(k, props, body)
-  }
-
-  def node(k: String, props: Properties.T, body: XML.Body): JSON.T = {
-    val attrs = props.collect {
-      case (key, value) if Set("name", "kind", "width", "indent").contains(key) =>
-        key -> Symbol.decode(value)
-    }
-    JSON.Object("tag" -> k, "attrs" -> attrs.toMap, "children" -> body.map(tree))
-  }
-
-  case class Record(kind: String, ref: String, theory: String, line: String, body: XML.Body) {
-    def location: String = theory + ":" + line
-    def json: JSON.T = JSON.Object(
-      "kind" -> kind, "ref" -> ref, "theory" -> theory, "line" -> line,
-      "value" -> Symbol.decode(XML.content(body)), "tree" -> body.map(tree))
-  }
-
-  def write(context: Context, out: Path): Unit = {
-    val session = context.session_context
-    val prefix = "typst/block/"
-    val entries = session.entry_names().filter(_.name.startsWith(prefix)).groupBy(_.theory)
-    val source = new StringBuilder("#import \"isabelle.typ\": *\n")
-    val records = ListBuffer.empty[Record]
-    for {
-      theory <- context.session_document_theories.map(_.theory)
-      entry <- entries.getOrElse(theory, Nil).sortBy(_.name.stripPrefix(prefix).toInt)
-      case XML.Elem(Markup("span", meta), nodes) <- session(theory, entry.name).yxml()
-    } {
-      val line = Properties.get(meta, "line").getOrElse("0")
-      source.append("// " + theory + ":" + line + "\n")
-      nodes.foreach {
-        case XML.Text(s) => source.append(Symbol.decode(s))
-        case XML.Elem(Markup(kind, props), content) =>
-          val ref = Properties.get(props, "ref").map(Symbol.decode).getOrElse("")
-          source.append("#isa(" + records.length + ")")
-          records += Record(kind, ref, theory, line, content)
-      }
-      source.append("\n\n")
-    }
-    if (entries.isEmpty) error("No Typst material in " + context.session)
-    val facts = records.filter(_.kind == "theorem").groupBy(_.ref)
-    for ((key, defs) <- facts if defs.size > 1)
-      error("Duplicate theorem label " + quote(key) + " at " + defs.map(_.location).mkString(", "))
-    for (r <- records if r.kind == "ref" && !facts.contains(r.ref))
-      error("Unresolved theorem reference " + quote(r.ref) + " at " + r.location)
-    File.write(out + Path.basic("body.typ"), source.toString)
-    File.write(out + Path.basic("isabelle.json"), JSON.Format(records.toList.map(_.json)))
-  }
-}
 
 class Engine extends Document_Build.Engine("typst") {
   override def prepare_directory(
@@ -73,7 +16,19 @@ class Engine extends Document_Build.Engine("typst") {
       Isabelle_System.copy_file_base(templates, file, out)
     for ((base, file) <- files)
       Isabelle_System.copy_file_base(info.dir + base, file, out)
-    Presentation.write(context, out)
+
+    // Fragments are complete Typst source and one JSON record per line.
+    def fragments(file: String): List[String] =
+      context.session_document_theories.flatMap(t =>
+        context.session_context.get(t.theory, "typst/" + file).map(_.text))
+
+    val bodies = fragments("body.typ")
+    if (bodies.isEmpty) error("No Typst material in " + context.session)
+    File.write(out + Path.basic("body.typ"),
+      bodies.mkString("#import \"isabelle.typ\": *\n", "", ""))
+    File.write(out + Path.basic("isabelle.json"),
+      fragments("records.jsonl").iterator.flatMap(_.linesIterator).mkString("[", ",\n", "]"))
+
     val version = context.progress.bash("typst --version").check.out
     val selected = "root_" + doc.name
     val root = if ((out + Path.basic(selected + ".typ")).is_file) selected else "root"

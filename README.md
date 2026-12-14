@@ -162,15 +162,30 @@ confidentiality mechanism.
 
 ## How it works and current limits
 
-1. [Isabelle/ML](theories/typst.ML) visits presentation segments, reads
-   antiquotations and exports the symbolic Pretty tree and Isar tokens.
-2. [Isabelle/Scala](src/engine.scala) implements a `Document_Build.Engine`,
-   orders the exports, validates theorem references and writes JSON plus
-   Typst source. Data from Isabelle is rendered as data. Only authored
-   Typst markup and templates are evaluated by Typst.
-3. [The template](templates/isabelle.typ) typesets math, highlights commands
-   and builds links. Typst 0.14.2 HTML export is experimental. Equations
-   are SVG, with limited text selection and screen reader support.
+1. [Isabelle/ML](theories/typst.ML) resolves antiquotations in the proof
+   context of each command. [Typst_IR](theories/typst_ir.ML) writes two
+   session exports per theory. `typst/body.typ` holds authored markup and
+   numbered calls into the template. `typst/records.jsonl` holds one data
+   record per line and is omitted for theories with only raw markup.
+   ML consumes the Pretty printer's YXML locally, keeps the visible tree,
+   decodes symbols and quotes data before export.
+2. [Isabelle/Scala](src/engine.scala) assembles the files in session order,
+   copies the document assets, runs Typst for HTML and PDF, and embeds CSS.
+   It joins the JSON lines into the existing `isabelle.json` array without
+   parsing the records.
+3. [The template](templates/isabelle.typ) resolves theory-local indices
+   against the combined array. It numbers theorems in document order and
+   checks duplicate labels and missing links across theories, including
+   forward references. It then typesets math, code and links.
+
+The generated project keeps the same filenames and JSON fields. Rebuild
+sessions created with the earlier `typst/block/*` exports. If you maintain
+a replacement `isabelle.typ`, port the `in-theory` helper and the document-wide
+reference checks from the bundled template. A custom `root.typ` that uses
+the bundled template requires no change.
+
+Typst 0.14.2 HTML export is experimental. Equations are SVG, with limited
+text selection and screen reader support.
 
 v0.5 handles selected Isar declarations, proofs, headings, textual
 antiquotations and Isabelle symbol controls. Other commands may be omitted.
